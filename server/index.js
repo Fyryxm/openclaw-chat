@@ -22,10 +22,22 @@ const CONFIG = {
     openclawPath: process.env.OPENCLAW_PATH || path.join(require('os').homedir(), '.npm-global/bin/openclaw'),
     gatewayPort: process.env.GATEWAY_PORT || 18789,
     gatewayToken: process.env.GATEWAY_TOKEN || '',
+    userId: process.env.TELEGRAM_USER_ID || '',  // 用户 Telegram ID
     heartbeatInterval: 30000,
     connectionTimeout: 60000,
     staticDir: process.env.STATIC_DIR || path.join(__dirname, '../web'),
 };
+
+// 尝试从配置文件加载
+try {
+    const configPath = path.join(__dirname, 'config.json');
+    if (fs.existsSync(configPath)) {
+        const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+        Object.assign(CONFIG, config);
+    }
+} catch (e) {
+    // 配置文件不存在或无效，使用默认值
+}
 
 // 客户端连接管理
 const clients = new Map();
@@ -168,14 +180,25 @@ async function handleMessage(ws, data) {
                 // 认证
                 ws.isAuthenticated = true;
                 
-                // 使用主会话（共享上下文）
-                // TODO: 后续可改为多用户，从认证获取用户 ID
-                ws.sessionKey = 'agent:main:telegram:direct:8227938293';
+                // 使用配置的用户 ID（从环境变量或配置文件读取）
+                // 示例: TELEGRAM_USER_ID=1234567890
+                const userId = process.env.TELEGRAM_USER_ID || CONFIG.userId;
+                
+                if (!userId) {
+                    ws.send(JSON.stringify({ 
+                        type: 'error', 
+                        message: 'Server not configured. Set TELEGRAM_USER_ID in config.json or environment.' 
+                    }));
+                    ws.close();
+                    return;
+                }
+                
+                ws.sessionKey = `agent:main:telegram:direct:${userId}`;
                 
                 ws.send(JSON.stringify({
                     type: 'auth_success',
                     sessionKey: ws.sessionKey,
-                    message: 'Connected to OpenClaw (主会话)',
+                    message: 'Connected to OpenClaw',
                     timestamp: Date.now(),
                 }));
                 

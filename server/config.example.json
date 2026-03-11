@@ -1,0 +1,6 @@
+{
+  "userId": "YOUR_TELEGRAM_USER_ID",
+  "port": 18790,
+  "gatewayPort": 18789,
+  "gatewayToken": ""
+}

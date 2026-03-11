@@ -47,7 +47,7 @@ class OpenClawChat {
         let savedUrl = localStorage.getItem('serverUrl');
         if (!savedUrl) {
             // 自动检测当前主机
-            const host = window.location.hostname || '192.168.10.204';
+            const host = window.location.hostname || 'localhost';
             savedUrl = `ws://${host}:18790`;
         }
         this.elements.serverUrl.value = savedUrl;
