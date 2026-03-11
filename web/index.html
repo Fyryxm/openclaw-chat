@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OpenClaw Chat</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 头部 -->
+        <header>
+            <div class="header-title">
+                <span class="status-dot" id="status-dot"></span>
+                <h1>OpenClaw</h1>
+            </div>
+            <button id="settings-btn" class="icon-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 15.5A3.5 3.5 0 0 1 8.5 12 3.5 3.5 0 0 1 12 8.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 1-3.5 3.5m7.43-2.53c.04-.32.07-.64.07-.97 0-.33-.03-.66-.07-1l2.11-1.63c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.31-.61-.22l-2.49 1c-.52-.39-1.06-.73-1.69-.98l-.37-2.65A.506.506 0 0 0 12 2h-4c-.28 0-.5.22-.54.5l-.37 2.65c-.63.25-1.17.59-1.69.98l-2.49-1c-.22-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64L2.57 11c-.04.34-.07.67-.07 1 0 .33.03.65.07.97l-2.11 1.66c-.19.15-.25.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1.01c.52.4 1.06.74 1.69.99l.37 2.65c.04.28.27.5.54.5h4c.28 0 .5-.22.54-.5l.37-2.65c.63-.26 1.17-.59 1.69-.99l2.49 1.01c.22.08.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.66z"/>
+                </svg>
+            </button>
+        </header>
+        
+        <!-- 设置面板 -->
+        <div id="settings-panel" class="panel hidden">
+            <div class="panel-content">
+                <div class="panel-header">
+                    <h2>设置</h2>
+                    <button id="close-settings" class="icon-btn">✕</button>
+                </div>
+                <div class="panel-body">
+                    <div class="setting-group">
+                        <label>服务器地址</label>
+                        <input type="text" id="server-url" placeholder="ws://127.0.0.1:18790">
+                    </div>
+                    <div class="setting-group">
+                        <label>连接状态</label>
+                        <span id="connection-status" class="status">未连接</span>
+                    </div>
+                    <button id="connect-btn" class="btn primary">连接</button>
+                    <button id="disconnect-btn" class="btn danger hidden">断开</button>
+                </div>
+                
+                <div class="panel-section">
+                    <h3>会话</h3>
+                    <div id="session-list" class="session-list"></div>
+                    <button id="new-session-btn" class="btn secondary">新建会话</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 主聊天区 -->
+        <main id="chat-area">
+            <div id="messages" class="messages"></div>
+            
+            <!-- 加载中 -->
+            <div id="loading" class="loading hidden">
+                <div class="loading-spinner"></div>
+                <span>OpenClaw 正在思考...</span>
+            </div>
+        </main>
+        
+        <!-- 输入区 -->
+        <footer>
+            <div class="input-area">
+                <button id="attach-btn" class="icon-btn" title="附件">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 0 1 5 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 0 0 5 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/>
+                    </svg>
+                </button>
+                <button id="voice-btn" class="icon-btn" title="语音">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08A6.99 6.99 0 0 0 18.88 12.14c.1-.6-.39-1.14-1-1.14z"/>
+                    </svg>
+                </button>
+                <textarea id="input" placeholder="输入消息..." rows="1"></textarea>
+                <button id="send-btn" class="send-btn" disabled>
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- 会话块 -->
+            <div id="sessions-bar" class="sessions-bar">
+                <div id="sessions-container" class="sessions-container"></div>
+                <button id="add-session-btn" class="add-session-btn">+</button>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- 错误提示 -->
+    <div id="error-toast" class="toast hidden"></div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
